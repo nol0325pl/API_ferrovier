@@ -1,0 +1,55 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Trajets</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 2rem; color: #1f2937; }
+        table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+        th, td { border: 1px solid #d1d5db; padding: .55rem .7rem; text-align: left; vertical-align: top; }
+        th { background: #f3f4f6; }
+        .error { color: #b91c1c; font-weight: 600; }
+        a { color: #1d4ed8; }
+    </style>
+</head>
+<body>
+<h1>Trajets de <span th:text="${depart}"></span> à <span th:text="${arrivee}"></span></h1>
+<p><a th:href="@{/}">Nouvelle recherche</a></p>
+<p class="error" th:if="${erreur}" th:text="${erreur}"></p>
+<p th:if="${#lists.isEmpty(trajets)}">Aucun trajet trouvé pour cette recherche.</p>
+
+<table th:if="${not #lists.isEmpty(trajets)}">
+    <thead>
+    <tr>
+        <th>Train</th>
+        <th>Arrêts</th>
+        <th>Durée</th>
+        <th>Distance</th>
+        <th>Réservation</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="trajet : ${trajets}">
+        <td th:text="${trajet.trainMatricule}"></td>
+        <td>
+            <span th:each="arret, stat : ${trajet.arrets}">
+                <span th:text="|${arret.gare} (quai ${arret.quai}) - ${arret.dateHeure}|"></span>
+                <br th:if="${!stat.last}"/>
+            </span>
+        </td>
+        <td th:text="|${trajet.dureeMinutes} min|"></td>
+        <td th:text="|${trajet.distanceKm} km|"></td>
+        <td>
+            <a th:href="@{/usager/reservation(
+                    trajetId=${trajet.id},
+                    trainMatricule=${trajet.trainMatricule},
+                    gareDepart=${depart},
+                    gareArrivee=${arrivee},
+                    dateHeure=${trajet.arrets[0].dateHeure})}">Réserver</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

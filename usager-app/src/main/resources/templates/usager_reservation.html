@@ -1,0 +1,43 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Réservation</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 2rem; color: #1f2937; }
+        .card { max-width: 640px; padding: 1.5rem; border: 1px solid #d1d5db; border-radius: 12px; }
+        label { display: block; margin-top: 1rem; font-weight: 600; }
+        input { padding: .55rem; width: 100%; max-width: 320px; border: 1px solid #9ca3af; border-radius: 6px; }
+        button { margin-top: 1.25rem; padding: .6rem 1rem; border: 0; border-radius: 6px; background: #1d4ed8; color: white; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Réserver une place</h1>
+    <p>
+        Train <strong th:text="${trainMatricule}"></strong>,
+        section <strong th:text="|${gareDepart} → ${gareArrivee}|"></strong>,
+        départ <strong th:text="${dateHeure}"></strong>.
+    </p>
+
+    <form method="post" th:action="@{/usager/reserver}">
+        <input type="hidden" name="trajetId" th:value="${trajetId}"/>
+        <input type="hidden" name="gareDepart" th:value="${gareDepart}"/>
+        <input type="hidden" name="gareArrivee" th:value="${gareArrivee}"/>
+        <input type="hidden" name="dateHeure" th:value="${dateHeure}"/>
+
+        <label for="usager">Nom de l'usager</label>
+        <input id="usager" name="usager" required/>
+
+        <label for="placesFenetre">Places côté fenêtre</label>
+        <input id="placesFenetre" name="placesFenetre" type="number" min="0" value="1"/>
+
+        <label for="placesCouloir">Places côté couloir</label>
+        <input id="placesCouloir" name="placesCouloir" type="number" min="0" value="0"/>
+
+        <button type="submit">Confirmer la réservation</button>
+    </form>
+</div>
+</body>
+</html>

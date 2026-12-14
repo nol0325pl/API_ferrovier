@@ -1,0 +1,42 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Espace usager</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 2rem; color: #1f2937; }
+        .card { max-width: 760px; padding: 1.5rem; border: 1px solid #d1d5db; border-radius: 12px; }
+        label { display: block; margin-top: 1rem; font-weight: 600; }
+        input { padding: .55rem; width: 100%; max-width: 360px; border: 1px solid #9ca3af; border-radius: 6px; }
+        button { margin-top: 1.25rem; padding: .6rem 1rem; border: 0; border-radius: 6px; background: #1d4ed8; color: white; cursor: pointer; }
+        .error { color: #b91c1c; font-weight: 600; }
+        ul { line-height: 1.7; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Espace usager</h1>
+    <p>Recherchez un trajet sur le réseau ferroviaire.</p>
+
+    <p class="error" th:if="${erreur}" th:text="${erreur}"></p>
+
+    <form method="get" th:action="@{/usager/trajets}">
+        <label for="depart">Gare de départ</label>
+        <input id="depart" name="depart" value="Le Mans" required/>
+
+        <label for="arrivee">Gare d'arrivée</label>
+        <input id="arrivee" name="arrivee" value="Paris" required/>
+
+        <button type="submit">Rechercher</button>
+    </form>
+
+    <div th:if="${not #lists.isEmpty(gares)}">
+        <h2>Gares disponibles</h2>
+        <ul>
+            <li th:each="gare : ${gares}" th:text="|${gare.nom} (${gare.nombreQuais} quai(s))|"></li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

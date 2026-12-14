@@ -1,0 +1,337 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API ferroviaire",
+    "description": "API REST de gestion d'un réseau ferroviaire : gares, trains, trajets et réservations.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Application de gestion locale"
+    }
+  ],
+  "tags": [
+    { "name": "gare", "description": "Gestion des gares" },
+    { "name": "train", "description": "Gestion des trains" },
+    { "name": "trajet", "description": "Gestion des trajets" },
+    { "name": "reservation", "description": "Gestion des réservations" }
+  ],
+  "paths": {
+    "/gares": {
+      "get": {
+        "tags": ["gare"],
+        "operationId": "listerGares",
+        "summary": "Lister les gares",
+        "responses": {
+          "200": {
+            "description": "Liste des gares",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Gare" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["gare"],
+        "operationId": "creerGare",
+        "summary": "Créer une gare",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Gare" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Gare créée",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Gare" }
+              }
+            }
+          },
+          "400": { "description": "Données invalides" },
+          "409": { "description": "Une gare portant ce nom existe déjà" }
+        }
+      }
+    },
+    "/train/consulter": {
+      "get": {
+        "tags": ["train"],
+        "operationId": "consulterTrain",
+        "summary": "Consulter un train par son matricule",
+        "parameters": [
+          {
+            "name": "matricule",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Train trouvé",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Train" }
+              }
+            }
+          },
+          "400": { "description": "Matricule manquant" },
+          "404": { "description": "Train introuvable" }
+        }
+      }
+    },
+    "/trains": {
+      "get": {
+        "tags": ["train"],
+        "operationId": "listerTrains",
+        "summary": "Lister les trains",
+        "responses": {
+          "200": {
+            "description": "Liste des trains",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Train" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["train"],
+        "operationId": "creerTrain",
+        "summary": "Créer un train avec ses wagons",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Train" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Train créé",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Train" }
+              }
+            }
+          },
+          "400": { "description": "Données invalides" },
+          "409": { "description": "Un train portant ce matricule existe déjà" }
+        }
+      }
+    },
+    "/trajets": {
+      "get": {
+        "tags": ["trajet"],
+        "operationId": "listerTrajets",
+        "summary": "Lister les trajets",
+        "responses": {
+          "200": {
+            "description": "Liste des trajets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Trajet" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["trajet"],
+        "operationId": "creerTrajet",
+        "summary": "Créer un trajet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Trajet" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Trajet créé",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Trajet" }
+              }
+            }
+          },
+          "400": { "description": "Données invalides" }
+        }
+      }
+    },
+    "/trajets/rechercher": {
+      "get": {
+        "tags": ["trajet"],
+        "operationId": "rechercherTrajets",
+        "summary": "Rechercher des trajets entre deux gares",
+        "parameters": [
+          {
+            "name": "depart",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "arrivee",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trajets trouvés",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Trajet" }
+                }
+              }
+            }
+          },
+          "400": { "description": "Paramètres depart ou arrivee manquants" }
+        }
+      }
+    },
+    "/reservations": {
+      "get": {
+        "tags": ["reservation"],
+        "operationId": "listerReservations",
+        "summary": "Lister les réservations",
+        "responses": {
+          "200": {
+            "description": "Liste des réservations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Reservation" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["reservation"],
+        "operationId": "reserver",
+        "summary": "Réserver des places sur une section de trajet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Reservation" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Réservation créée",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Reservation" }
+              }
+            }
+          },
+          "400": { "description": "Réservation invalide" },
+          "404": { "description": "Trajet introuvable" },
+          "409": { "description": "Plus assez de places sur cette section" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Gare": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "readOnly": true },
+          "nom": { "type": "string", "example": "Le Mans" },
+          "nombreQuais": { "type": "integer", "minimum": 1, "example": 2 }
+        },
+        "required": ["nom", "nombreQuais"]
+      },
+      "Wagon": {
+        "type": "object",
+        "properties": {
+          "numero": { "type": "integer", "minimum": 1, "example": 1 },
+          "placesFenetre": { "type": "integer", "minimum": 0, "example": 20 },
+          "placesCouloir": { "type": "integer", "minimum": 0, "example": 20 }
+        },
+        "required": ["numero", "placesFenetre", "placesCouloir"]
+      },
+      "Train": {
+        "type": "object",
+        "properties": {
+          "matricule": { "type": "string", "example": "TER-001" },
+          "type": { "type": "string", "example": "TER", "description": "TER ou TGV" },
+          "vitesseMax": { "type": "integer", "minimum": 1, "example": 160 },
+          "wagons": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Wagon" }
+          }
+        },
+        "required": ["matricule", "type", "vitesseMax"]
+      },
+      "Arret": {
+        "type": "object",
+        "properties": {
+          "gare": { "type": "string", "example": "Gare A" },
+          "quai": { "type": "integer", "minimum": 1, "example": 1 },
+          "dateHeure": { "type": "string", "example": "2026-12-14T08:00:00" }
+        },
+        "required": ["gare", "quai", "dateHeure"]
+      },
+      "Trajet": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "readOnly": true },
+          "trainMatricule": { "type": "string", "example": "TER-001" },
+          "arrets": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Arret" },
+            "minItems": 2
+          },
+          "dureeMinutes": { "type": "integer", "minimum": 0, "example": 50 },
+          "distanceKm": { "type": "number", "format": "double", "example": 42.5 }
+        },
+        "required": ["trainMatricule", "arrets"]
+      },
+      "Reservation": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "readOnly": true },
+          "usager": { "type": "string", "example": "Alice" },
+          "trajetId": { "type": "integer", "format": "int64", "example": 1 },
+          "gareDepart": { "type": "string", "example": "Gare C" },
+          "gareArrivee": { "type": "string", "example": "Gare B" },
+          "dateHeure": { "type": "string", "example": "2026-12-14T08:50:00" },
+          "placesFenetre": { "type": "integer", "minimum": 0, "example": 1 },
+          "placesCouloir": { "type": "integer", "minimum": 0, "example": 0 }
+        },
+        "required": ["usager", "trajetId", "gareDepart", "gareArrivee", "dateHeure"]
+      }
+    }
+  }
+}

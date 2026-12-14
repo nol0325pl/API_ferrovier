@@ -1,0 +1,50 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Train</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 2rem; color: #1f2937; }
+        .card { max-width: 760px; padding: 1.5rem; border: 1px solid #d1d5db; border-radius: 12px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+        th, td { border: 1px solid #d1d5db; padding: .5rem .75rem; text-align: left; }
+        th { background: #f3f4f6; }
+        .error { color: #b91c1c; font-weight: 600; }
+        a { color: #1d4ed8; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Train</h1>
+
+    <p class="error" th:if="${erreur}" th:text="${erreur}"></p>
+
+    <div th:if="${train != null}">
+        <p th:text="|Train ${train.matricule} (${train.type}) - ${train.vitesseMax} km/h|"></p>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Wagon</th>
+                <th>Places fenêtre</th>
+                <th>Places couloir</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="wagon : ${train.wagons}">
+                <td th:text="${wagon.numero}"></td>
+                <td th:text="${wagon.placesFenetre}"></td>
+                <td th:text="${wagon.placesCouloir}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(train.wagons)}">
+                <td colspan="3">Aucun wagon</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p><a th:href="@{/trains}">Voir les trains via l'API</a></p>
+</div>
+</body>
+</html>
