@@ -18,11 +18,8 @@ select 2, 10, 10, id from train where matricule = 'TER-001';
 insert into wagon(numero, places_fenetre, places_couloir, train_id)
 select 3, 15, 15, id from train where matricule = 'TER-001';
 
--- Wagons des trains de démonstration
-insert into wagon(numero, places_fenetre, places_couloir, train_id)
-select 1, 10, 10, id from train where matricule = '1234';
-insert into wagon(numero, places_fenetre, places_couloir, train_id)
-select 2, 10, 10, id from train where matricule = '1234';
+-- Wagon du train de démonstration TGV (le train 1234 reste sans wagon,
+-- conformément à l'exemple de référence /train/consulter?matricule=1234)
 insert into wagon(numero, places_fenetre, places_couloir, train_id)
 select 1, 20, 20, id from train where matricule = '8921';
 

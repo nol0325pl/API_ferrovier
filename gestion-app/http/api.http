@@ -1,0 +1,251 @@
+### Fichier de requêtes HTTP pour IntelliJ IDEA
+###
+### Prérequis : gestion-app démarrée (port 8080).
+### Dans IntelliJ, ouvre ce fichier et clique sur le triangle vert ▶ à gauche
+### de chaque requête : la réponse s'affiche dans le panneau de droite.
+### Les requêtes sont dans l'ordre du guide (docs/guide-utilisation.md).
+### Sur une base fraîchement démarrée, les identifiants sont ceux du jeu de
+### données initial (gares 1 à 5, trajets 1 et 2).
+
+@base = http://localhost:8080
+
+### ==================== GARES ====================
+
+### Lister les gares (200)
+GET {{base}}/gares
+
+### Créer la gare Laval (201, id 6)
+POST {{base}}/gares
+Content-Type: application/json
+
+{
+  "nom": "Laval",
+  "nombreQuais": 2
+}
+
+### Consulter la gare 6 (200)
+GET {{base}}/gares/6
+
+### Modifier la gare 6 (200)
+PUT {{base}}/gares/6
+Content-Type: application/json
+
+{
+  "nom": "Laval Centre",
+  "nombreQuais": 3
+}
+
+### Modifier la gare 6 avec un nom déjà pris (409)
+PUT {{base}}/gares/6
+Content-Type: application/json
+
+{
+  "nom": "Paris",
+  "nombreQuais": 3
+}
+
+### Supprimer la gare 6 (204)
+DELETE {{base}}/gares/6
+
+### Consulter la gare 6 supprimée (404)
+GET {{base}}/gares/6
+
+### Créer une gare avec 0 quai (400)
+POST {{base}}/gares
+Content-Type: application/json
+
+{
+  "nom": "Sans Quai",
+  "nombreQuais": 0
+}
+
+### ==================== TRAINS ET WAGONS ====================
+
+### Endpoint de référence du sujet (200, wagons vide)
+GET {{base}}/train/consulter?matricule=1234
+
+### Consulter le train TER-001 (200, 3 wagons)
+GET {{base}}/train/consulter?matricule=TER-001
+
+### Consulter un train inconnu (404)
+GET {{base}}/train/consulter?matricule=0000
+
+### Lister les trains (200)
+GET {{base}}/trains
+
+### Créer le train TER-002 avec ses 3 wagons (201)
+POST {{base}}/trains
+Content-Type: application/json
+
+{
+  "matricule": "TER-002",
+  "type": "TER",
+  "vitesseMax": 160,
+  "wagons": [
+    { "numero": 1, "placesFenetre": 10, "placesCouloir": 10 },
+    { "numero": 2, "placesFenetre": 10, "placesCouloir": 10 },
+    { "numero": 3, "placesFenetre": 15, "placesCouloir": 15 }
+  ]
+}
+
+### Modifier le train TER-002 et vider ses wagons (200)
+PUT {{base}}/trains/TER-002
+Content-Type: application/json
+
+{
+  "matricule": "TER-002",
+  "type": "TGV",
+  "vitesseMax": 320,
+  "wagons": []
+}
+
+### Ajouter un wagon n°1 au train TER-002 (201)
+POST {{base}}/trains/TER-002/wagons
+Content-Type: application/json
+
+{
+  "numero": 1,
+  "placesFenetre": 20,
+  "placesCouloir": 20
+}
+
+### Ajouter à nouveau le wagon n°1 (409)
+POST {{base}}/trains/TER-002/wagons
+Content-Type: application/json
+
+{
+  "numero": 1,
+  "placesFenetre": 20,
+  "placesCouloir": 20
+}
+
+### Retirer le wagon n°1 du train TER-002 (200)
+DELETE {{base}}/trains/TER-002/wagons/1
+
+### Retirer un wagon inexistant (404)
+DELETE {{base}}/trains/TER-002/wagons/99
+
+### Supprimer le train TER-002 (204)
+DELETE {{base}}/trains/TER-002
+
+### Supprimer le train TER-001 utilisé par des trajets (409)
+DELETE {{base}}/trains/TER-001
+
+### ==================== TRAJETS ====================
+
+### Lister les trajets (200)
+GET {{base}}/trajets
+
+### Consulter le trajet 2 Gare C -> Gare B -> Gare A (200)
+GET {{base}}/trajets/2
+
+### Rechercher les trajets Gare C -> Gare A (200)
+GET {{base}}/trajets/rechercher?depart=Gare%20C&arrivee=Gare%20A
+
+### Rechercher dans le sens inverse Gare A -> Gare C (200, liste vide)
+GET {{base}}/trajets/rechercher?depart=Gare%20A&arrivee=Gare%20C
+
+### Créer un trajet Paris -> Le Mans, durée calculée (201)
+POST {{base}}/trajets
+Content-Type: application/json
+
+{
+  "trainMatricule": "TER-001",
+  "arrets": [
+    { "gare": "Paris", "quai": 1, "dateHeure": "2026-12-15T10:00:00" },
+    { "gare": "Le Mans", "quai": 1, "dateHeure": "2026-12-15T11:00:00" }
+  ]
+}
+
+### Créer un trajet avec une date invalide (400)
+POST {{base}}/trajets
+Content-Type: application/json
+
+{
+  "trainMatricule": "TER-001",
+  "arrets": [
+    { "gare": "Gare A", "quai": 1, "dateHeure": "demain" },
+    { "gare": "Gare B", "quai": 1, "dateHeure": "2026-12-14T08:20:00" }
+  ]
+}
+
+### Supprimer le trajet 3 créé ci-dessus (204)
+DELETE {{base}}/trajets/3
+
+### ==================== RESERVATIONS ====================
+
+### Scénario 4 : Alice réserve Gare C -> Gare B sur le trajet 2 (201, id 1)
+POST {{base}}/reservations
+Content-Type: application/json
+
+{
+  "usager": "Alice",
+  "trajetId": 2,
+  "gareDepart": "Gare C",
+  "gareArrivee": "Gare B",
+  "dateHeure": "2026-12-14T09:00:00",
+  "placesFenetre": 1,
+  "placesCouloir": 0
+}
+
+### Scénario 4 : Bob réserve Gare C -> Gare A sur le même trajet (201, id 2)
+POST {{base}}/reservations
+Content-Type: application/json
+
+{
+  "usager": "Bob",
+  "trajetId": 2,
+  "gareDepart": "Gare C",
+  "gareArrivee": "Gare A",
+  "dateHeure": "2026-12-14T09:00:00",
+  "placesFenetre": 1,
+  "placesCouloir": 0
+}
+
+### Lister les réservations (200)
+GET {{base}}/reservations
+
+### Consulter la réservation 1 (200)
+GET {{base}}/reservations/1
+
+### Dépassement de capacité : 40 places fenêtre (409)
+POST {{base}}/reservations
+Content-Type: application/json
+
+{
+  "usager": "Trop",
+  "trajetId": 2,
+  "gareDepart": "Gare C",
+  "gareArrivee": "Gare A",
+  "dateHeure": "2026-12-14T09:00:00",
+  "placesFenetre": 40,
+  "placesCouloir": 0
+}
+
+### Réservation sans aucune place (400)
+POST {{base}}/reservations
+Content-Type: application/json
+
+{
+  "usager": "Zero",
+  "trajetId": 2,
+  "gareDepart": "Gare C",
+  "gareArrivee": "Gare B",
+  "dateHeure": "2026-12-14T09:00:00",
+  "placesFenetre": 0,
+  "placesCouloir": 0
+}
+
+### Supprimer le trajet 2 alors qu'il est réservé (409)
+DELETE {{base}}/trajets/2
+
+### Annuler la réservation 1 (204)
+DELETE {{base}}/reservations/1
+
+### Consulter la réservation 1 annulée (404)
+GET {{base}}/reservations/1
+
+### ==================== VUE HTML THYMELEAF ====================
+
+### Vue HTML du train TER-001 (200, page HTML)
+GET {{base}}/ihm/train?matricule=TER-001

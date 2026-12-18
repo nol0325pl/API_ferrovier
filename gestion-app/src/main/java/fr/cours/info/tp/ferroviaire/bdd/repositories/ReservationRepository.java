@@ -19,4 +19,12 @@ public interface ReservationRepository extends CrudRepository<ReservationDAO, Lo
      * @return les réservations du trajet
      */
     List<ReservationDAO> findByTrajetId(Long trajetId);
+
+    /**
+     * Indique si au moins une réservation existe pour un trajet.
+     *
+     * @param trajetId identifiant du trajet
+     * @return vrai si le trajet a des réservations
+     */
+    boolean existsByTrajetId(Long trajetId);
 }

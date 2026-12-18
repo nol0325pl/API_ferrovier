@@ -8,6 +8,9 @@ Application de gestion d'un réseau ferroviaire composée de trois projets Maven
 | `gestion-app` | Application Spring Boot de gestion : API REST, H2/JPA, vues Thymeleaf |
 | `usager-app` | Application Spring Boot usager : recherche de trajets et réservations |
 
+> **Guide pas à pas très détaillé** (démarrage, clics dans le navigateur, API,
+> console H2, scénarios, dépannage) : [`docs/guide-utilisation.md`](docs/guide-utilisation.md).
+
 ## Prérequis
 
 - JDK 17 ou supérieur (le JDK 25 d'IntelliJ convient)
@@ -66,10 +69,13 @@ Start-Process "http://localhost:8080/ihm/train?matricule=1234"
 
 ## Contenu du dépôt
 
+- `docs/guide-utilisation.md` : guide d'utilisation détaillé pas à pas.
 - `docs/diagramme-classes.md` : diagramme de classes MVC (Mermaid).
 - `docs/scenarios.md` : correspondance avec les scénarios du sujet.
 - `gestion-app/src/main/resources/openapi/openapi-spec-ferroviaire.json` :
   spécification OpenAPI de l'API REST.
+- `gestion-app/http/api.http` : toutes les requêtes de l'API, prêtes à être
+  exécutées d'un clic dans IntelliJ IDEA (triangle vert ▶).
 
 ## Jeu de données initial
 
@@ -77,8 +83,9 @@ Start-Process "http://localhost:8080/ihm/train?matricule=1234"
 scénarios du sujet :
 
 - gares `Le Mans` (1 quai), `Paris` (3 quais), `Gare A`, `Gare B`, `Gare C` ;
-- trains `1234` (TER, 160 km/h), `8921` (TGV, 320 km/h) et `TER-001`
-  (TER, 160 km/h) avec trois wagons ;
+- trains `1234` (TER, 160 km/h, sans wagon conformément à l'exemple de
+  référence `GET /train/consulter?matricule=1234`), `8921` (TGV, 320 km/h) et
+  `TER-001` (TER, 160 km/h) avec trois wagons ;
 - trajet `Gare A → Gare B → Gare C` à 08:00 ;
 - trajet `Gare C → Gare B → Gare A` à 09:00, utilisé pour les réservations
   par section (Alice sur C→B, Bob sur C→A).
@@ -94,8 +101,9 @@ exécutable depuis IntelliJ IDEA.
 mvn clean install
 ```
 
-Le build exécute les tests JUnit 5 et Mockito de `cartographie-lib` et de
-`gestion-app`. La Javadoc de la bibliothèque est générée dans
+Le build exécute les tests JUnit 5 et Mockito de `cartographie-lib`, de
+`gestion-app` (services, scénario 4, contrôleurs REST) et de `usager-app`
+(contrôleur usager). La Javadoc de la bibliothèque est générée dans
 `cartographie-lib/target/reports/apidocs/index.html`.
 
 Une fois `gestion-app` démarrée, les vérifications manuelles sont :

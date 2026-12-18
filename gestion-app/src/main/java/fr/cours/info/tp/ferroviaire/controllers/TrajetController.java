@@ -5,7 +5,9 @@ import org.openapitools.api.TrajetsApi;
 import org.openapitools.model.Trajet;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -67,5 +69,27 @@ public class TrajetController {
             @RequestParam("depart") String depart,
             @RequestParam("arrivee") String arrivee) {
         return service.rechercher(depart, arrivee);
+    }
+
+    /**
+     * Consulte un trajet par son identifiant.
+     *
+     * @param id identifiant du trajet
+     * @return le trajet
+     */
+    @GetMapping(TrajetsApi.PATH_CONSULTER_TRAJET)
+    public Trajet consulterTrajet(@PathVariable("id") Long id) {
+        return service.trouver(id);
+    }
+
+    /**
+     * Supprime un trajet.
+     *
+     * @param id identifiant du trajet
+     */
+    @DeleteMapping(TrajetsApi.PATH_SUPPRIMER_TRAJET)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void supprimerTrajet(@PathVariable("id") Long id) {
+        service.supprimer(id);
     }
 }

@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API ferroviaire",
-    "description": "API REST de gestion d'un réseau ferroviaire : gares, trains, trajets et réservations.",
+    "description": "API REST de gestion d'un réseau ferroviaire : gares, trains, wagons, trajets et réservations.",
     "version": "1.0.0"
   },
   "servers": [
@@ -13,7 +13,7 @@
   ],
   "tags": [
     { "name": "gare", "description": "Gestion des gares" },
-    { "name": "train", "description": "Gestion des trains" },
+    { "name": "train", "description": "Gestion des trains et de leurs wagons" },
     { "name": "trajet", "description": "Gestion des trajets" },
     { "name": "reservation", "description": "Gestion des réservations" }
   ],
@@ -60,6 +60,83 @@
           },
           "400": { "description": "Données invalides" },
           "409": { "description": "Une gare portant ce nom existe déjà" }
+        }
+      }
+    },
+    "/gares/{id}": {
+      "get": {
+        "tags": ["gare"],
+        "operationId": "consulterGare",
+        "summary": "Consulter une gare par son identifiant",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Gare trouvée",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Gare" }
+              }
+            }
+          },
+          "404": { "description": "Gare introuvable" }
+        }
+      },
+      "put": {
+        "tags": ["gare"],
+        "operationId": "modifierGare",
+        "summary": "Modifier une gare",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Gare" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Gare modifiée",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Gare" }
+              }
+            }
+          },
+          "400": { "description": "Données invalides" },
+          "404": { "description": "Gare introuvable" },
+          "409": { "description": "Une autre gare porte déjà ce nom" }
+        }
+      },
+      "delete": {
+        "tags": ["gare"],
+        "operationId": "supprimerGare",
+        "summary": "Supprimer une gare",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Gare supprimée" },
+          "404": { "description": "Gare introuvable" }
         }
       }
     },
@@ -132,6 +209,128 @@
           },
           "400": { "description": "Données invalides" },
           "409": { "description": "Un train portant ce matricule existe déjà" }
+        }
+      }
+    },
+    "/trains/{matricule}": {
+      "put": {
+        "tags": ["train"],
+        "operationId": "modifierTrain",
+        "summary": "Modifier un train",
+        "description": "Met à jour le type, la vitesse maximale et la liste complète des wagons (une liste vide retire tous les wagons). Le matricule n'est pas modifiable.",
+        "parameters": [
+          {
+            "name": "matricule",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Train" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Train modifié",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Train" }
+              }
+            }
+          },
+          "400": { "description": "Données invalides ou matricule modifié" },
+          "404": { "description": "Train introuvable" }
+        }
+      },
+      "delete": {
+        "tags": ["train"],
+        "operationId": "supprimerTrain",
+        "summary": "Supprimer un train",
+        "parameters": [
+          {
+            "name": "matricule",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Train supprimé" },
+          "404": { "description": "Train introuvable" },
+          "409": { "description": "Un trajet utilise ce train" }
+        }
+      }
+    },
+    "/trains/{matricule}/wagons": {
+      "post": {
+        "tags": ["train"],
+        "operationId": "ajouterWagon",
+        "summary": "Ajouter un wagon à un train",
+        "parameters": [
+          {
+            "name": "matricule",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Wagon" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Wagon ajouté, train mis à jour",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Train" }
+              }
+            }
+          },
+          "400": { "description": "Wagon invalide" },
+          "404": { "description": "Train introuvable" },
+          "409": { "description": "Un wagon porte déjà ce numéro dans ce train" }
+        }
+      }
+    },
+    "/trains/{matricule}/wagons/{numero}": {
+      "delete": {
+        "tags": ["train"],
+        "operationId": "retirerWagon",
+        "summary": "Retirer un wagon d'un train",
+        "parameters": [
+          {
+            "name": "matricule",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wagon retiré, train mis à jour",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Train" }
+              }
+            }
+          },
+          "404": { "description": "Train ou wagon introuvable" }
         }
       }
     },
@@ -214,6 +413,50 @@
         }
       }
     },
+    "/trajets/{id}": {
+      "get": {
+        "tags": ["trajet"],
+        "operationId": "consulterTrajet",
+        "summary": "Consulter un trajet par son identifiant",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trajet trouvé",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Trajet" }
+              }
+            }
+          },
+          "404": { "description": "Trajet introuvable" }
+        }
+      },
+      "delete": {
+        "tags": ["trajet"],
+        "operationId": "supprimerTrajet",
+        "summary": "Supprimer un trajet",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Trajet supprimé" },
+          "404": { "description": "Trajet introuvable" },
+          "409": { "description": "Des réservations existent pour ce trajet" }
+        }
+      }
+    },
     "/reservations": {
       "get": {
         "tags": ["reservation"],
@@ -257,6 +500,49 @@
           "400": { "description": "Réservation invalide" },
           "404": { "description": "Trajet introuvable" },
           "409": { "description": "Plus assez de places sur cette section" }
+        }
+      }
+    },
+    "/reservations/{id}": {
+      "get": {
+        "tags": ["reservation"],
+        "operationId": "consulterReservation",
+        "summary": "Consulter une réservation par son identifiant",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réservation trouvée",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Reservation" }
+              }
+            }
+          },
+          "404": { "description": "Réservation introuvable" }
+        }
+      },
+      "delete": {
+        "tags": ["reservation"],
+        "operationId": "annulerReservation",
+        "summary": "Annuler une réservation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Réservation annulée" },
+          "404": { "description": "Réservation introuvable" }
         }
       }
     }

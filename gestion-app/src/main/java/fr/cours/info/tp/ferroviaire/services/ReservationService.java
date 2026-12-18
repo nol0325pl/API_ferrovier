@@ -115,6 +115,33 @@ public class ReservationService {
                 .toList();
     }
 
+    /**
+     * Recherche une réservation par son identifiant.
+     *
+     * @param id identifiant de la réservation
+     * @return la réservation
+     * @throws ResponseStatusException si la réservation est introuvable
+     */
+    @Transactional(readOnly = true)
+    public Reservation trouver(Long id) {
+        return repository.findById(id)
+                .map(DtoMapper::versDto)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation introuvable"));
+    }
+
+    /**
+     * Annule une réservation, ce qui libère les places qu'elle occupait.
+     *
+     * @param id identifiant de la réservation
+     * @throws ResponseStatusException si la réservation est introuvable
+     */
+    @Transactional
+    public void annuler(Long id) {
+        ReservationDAO dao = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation introuvable"));
+        repository.delete(dao);
+    }
+
     private Capacite capacite(TrainDAO train) {
         int fenetre = train.getWagons().stream().mapToInt(wagon -> wagon.getPlacesFenetre()).sum();
         int couloir = train.getWagons().stream().mapToInt(wagon -> wagon.getPlacesCouloir()).sum();
